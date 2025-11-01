@@ -15,24 +15,36 @@ const renderer = new THREE.WebGLRenderer()
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
 
+//initialize loader
+const loadingManager = new THREE.LoadingManager()
+loadingManager.onProgress
+const textLoader = new THREE.TextureLoader(loadingManager);
+
 // Create a cube
 const geometry = new THREE.BoxGeometry(1, 1, 1, 50, 10, 10)
-const diffTexture = new THREE.TextureLoader().load(sources.diff) // 加载纹理图片
+
+const diffTexture = textLoader.load(sources.diff) // 加载纹理图片
 diffTexture.colorSpace = THREE.SRGBColorSpace // 对显色影响极大
-const aoTexture = new THREE.TextureLoader().load(sources.ao) // 加载纹理图片
-const dispTexture = new THREE.TextureLoader().load(sources.disp) // 加载纹理图片
+const aoTexture = textLoader.load(sources.ao) // 加载纹理图片
+const dispTexture = textLoader.load(sources.disp) // 加载纹理图片
 dispTexture.colorSpace = THREE.NoColorSpace
-const normTexture = new THREE.TextureLoader().load(sources.norm) // 加载纹理图片
+const normTexture = textLoader.load(sources.norm) // 加载纹理图片
 const material = new THREE.MeshStandardMaterial()
+
 material.map = diffTexture
 material.aoMap = aoTexture
 material.displacementMap = dispTexture
 material.displacementScale = 0
 material.normalMap = normTexture
 
-const cube = new THREE.Mesh(geometry, material)
+const cube = new THREE.Mesh(geometry, material) // 创建网格模型
 
-scene.add(cube)
+loadingManager.onLoad = () => {
+  console.log('texture loaded');
+  scene.add(cube)
+};
+loadingManager.onError
+
 
 // add a light
 const light = new THREE.DirectionalLight(0xffffff, 2)
