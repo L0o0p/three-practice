@@ -1,6 +1,7 @@
 import './style.css'
 import * as THREE from 'three'
 import { GUI } from 'dat.gui'
+import { sources } from './sources'
 
 // Create scene
 const scene = new THREE.Scene()
@@ -15,16 +16,33 @@ renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
 
 // Create a cube
-const geometry = new THREE.BoxGeometry()
-const material = new THREE.MeshStandardMaterial()
+const geometry = new THREE.BoxGeometry(1, 1, 1, 50, 10, 10)
+const diffTexture = new THREE.TextureLoader().load(sources.diff) // 加载纹理图片
+diffTexture.colorSpace = THREE.SRGBColorSpace // 对显色影响极大
+const aoTexture = new THREE.TextureLoader().load(sources.ao) // 加载纹理图片
+const dispTexture = new THREE.TextureLoader().load(sources.disp) // 加载纹理图片
+
+// const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 }) // 不受光照影响Material()// 不受光照影响
+// const material = new THREE.MeshStandardMaterial()
+const material = new THREE.MeshStandardMaterial({
+  displacementScale: .4
+})
+material.map = diffTexture
+material.aoMap = aoTexture
+material.displacementMap = dispTexture
 
 const cube = new THREE.Mesh(geometry, material)
+
 scene.add(cube)
 
 // add a light
-const light = new THREE.DirectionalLight(0xffffff, 1)
+const light = new THREE.DirectionalLight(0xffffff, 2)
+const ambientLight = new THREE.AmbientLight(0xffffff, 1)
 light.position.set(1, 1, 1)
-scene.add(light)
+scene.add(
+  light,
+  ambientLight
+)
 
 // GUI
 const gui = new GUI()
