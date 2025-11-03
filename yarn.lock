@@ -557,13 +557,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dat.gui@npm:^0.7.9":
-  version: 0.7.9
-  resolution: "dat.gui@npm:0.7.9"
-  checksum: b5b70160657224eacdb8e0a8d76376e6e59adcc654db577531c7bebce854c4f774d1511df6f064e8246a88cf9a3abe489e4d647cf9e53d26a26141a1b5d31e68
-  languageName: node
-  linkType: hard
-
 "debug@npm:4, debug@npm:^4.3.4":
   version: 4.4.1
   resolution: "debug@npm:4.4.1"
@@ -877,6 +870,13 @@ __metadata:
     "@pkgjs/parseargs":
       optional: true
   checksum: be31027fc72e7cc726206b9f560395604b82e0fddb46c4cbf9f97d049bcef607491a5afc0699612eaa4213ca5be8fd3e1e7cd187b3040988b65c9489838a7c00
+  languageName: node
+  linkType: hard
+
+"lil-gui@npm:^0.21.0":
+  version: 0.21.0
+  resolution: "lil-gui@npm:0.21.0"
+  checksum: c67dfc82da750e55ac7fccc3fd61fa13c7803caf0580475e5a778bbf7ccf7083953ccb4c15abc1036b2395129a6cf48867743468a52f3e5cce139c999bcb1568
   languageName: node
   linkType: hard
 
@@ -1366,7 +1366,7 @@ __metadata:
   dependencies:
     "@types/dat.gui": ^0.7.13
     "@types/three": ^0.179.0
-    dat.gui: ^0.7.9
+    lil-gui: ^0.21.0
     picomatch: ^4.0.3
     rollup: ^4.48.0
     three: ^0.179.1

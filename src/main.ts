@@ -1,6 +1,6 @@
 import './style.css'
 import * as THREE from 'three'
-import { GUI } from 'dat.gui'
+import { GUI } from 'lil-gui'
 import { sources } from './sources'
 
 // Create scene
@@ -21,15 +21,14 @@ const diffTexture = new THREE.TextureLoader().load(sources.diff) // 加载纹理
 diffTexture.colorSpace = THREE.SRGBColorSpace // 对显色影响极大
 const aoTexture = new THREE.TextureLoader().load(sources.ao) // 加载纹理图片
 const dispTexture = new THREE.TextureLoader().load(sources.disp) // 加载纹理图片
-
-// const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 }) // 不受光照影响Material()// 不受光照影响
-// const material = new THREE.MeshStandardMaterial()
-const material = new THREE.MeshStandardMaterial({
-  displacementScale: .4
-})
+dispTexture.colorSpace = THREE.NoColorSpace
+const normTexture = new THREE.TextureLoader().load(sources.norm) // 加载纹理图片
+const material = new THREE.MeshStandardMaterial()
 material.map = diffTexture
 material.aoMap = aoTexture
 material.displacementMap = dispTexture
+material.displacementScale = 0
+material.normalMap = normTexture
 
 const cube = new THREE.Mesh(geometry, material)
 
@@ -46,11 +45,36 @@ scene.add(
 
 // GUI
 const gui = new GUI()
-const geoFolder = gui.addFolder('Cube')
+// geometry
+const geoFolder = gui.addFolder('Geometry')
 geoFolder.add(cube.rotation, 'x', 0, Math.PI * 2)
 geoFolder.add(cube.rotation, 'y', 0, Math.PI * 2)
 geoFolder.add(cube.rotation, 'z', 0, Math.PI * 2)
 geoFolder.open()
+// texture
+const controls = {
+  useDiff: true,
+  useAO: true,
+  useNorm: true
+}
+const txtFolder = gui.addFolder('Texture')
+txtFolder.add(material, 'displacementScale', 0, 1).name('Displaycement Scale')
+txtFolder.add(controls, 'useDiff').name('Diff')
+  .onChange((v: boolean) => {
+    material.map = v ? diffTexture : null;
+    material.needsUpdate = true;
+  })
+txtFolder.add(controls, 'useAO').name('AO')
+  .onChange((v: boolean) => {
+    material.aoMap = v ? aoTexture : null;
+    material.needsUpdate = true;
+  })
+txtFolder.add(controls, 'useNorm').name('Normal')
+  .onChange((v: boolean) => {
+    material.normalMap = v ? normTexture : null;
+    material.needsUpdate = true;
+  })
+txtFolder.open()
 
 // Animation loop
 let i = 0;
