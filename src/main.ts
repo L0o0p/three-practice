@@ -15,27 +15,9 @@ renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.appendChild(renderer.domElement)
 
 // Create a cube
-const geometry = new THREE.IcosahedronGeometry()
+const geometry = new THREE.BoxGeometry()
 const material = new THREE.MeshStandardMaterial()
-// 这里直接在material上设置onBeforeCompile，而不是通过customMaterial传入
-material.onBeforeCompile = (shader: any) => {
-  material.userData.shader = shader
-  shader.uniforms.uTime = { value: 0 }
-  shader.fragmentShader = shader.fragmentShader.replace(
-    /* glsl */ `#include <color_pars_fragment>`,
-    /* glsl */ `
-    #include <color_pars_fragment>
-      uniform float uTime;
-    `
-  )
-  shader.fragmentShader = shader.fragmentShader.replace(
-    /* glsl */ `#include <color_fragment>`,
-    /* glsl */ `
-    #include <color_fragment>
-      diffuseColor = vec4(sin(uTime) * 0.5 + 0.5, 0, 1, 1);
-    `
-  )
-}
+
 const cube = new THREE.Mesh(geometry, material)
 scene.add(cube)
 
@@ -62,10 +44,6 @@ function animate() {
 
   // 添加你的自定义动画
   i += 0.05;
-  // 更新着色器时间
-  if (material.userData.shader) {
-    material.userData.shader.uniforms.uTime.value = i;
-  }
 
   renderer.render(scene, camera)
 }
