@@ -19,7 +19,7 @@ export function createCube(textures: TextureSet) {
   const rotationSpeed = 0.6
 
   const geometry1 = new THREE.PlaneGeometry(5, 5);
-  const material1 = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const material1 = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const plane = new THREE.Mesh(geometry1, material1);
   plane.rotation.x = Math.PI / 2
   mesh1.position.y = .5
