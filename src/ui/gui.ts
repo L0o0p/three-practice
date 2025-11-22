@@ -1,5 +1,6 @@
 import { GUI } from 'lil-gui'
 import * as THREE from 'three'
+import type { RectAreaLightHelper } from 'three/examples/jsm/helpers/RectAreaLightHelper.js'
 import type { TextureSet } from '../assets/loaders'
 
 /**
@@ -22,7 +23,7 @@ export function createGUI(mesh: THREE.Mesh, material: THREE.MeshStandardMaterial
   // 添加Z轴旋转控制，范围0到2π（360度）
   geoFolder.add(mesh.rotation, 'z', 0, Math.PI * 2).name('Z轴旋转')
   // 默认展开几何体面板
-  geoFolder.open()
+  geoFolder.close()
 
   // === 纹理控制对象 ===
   const controls = {
@@ -67,7 +68,7 @@ export function createGUI(mesh: THREE.Mesh, material: THREE.MeshStandardMaterial
       material.needsUpdate = true
     })
   // 默认展开纹理面板
-  txtFolder.open()
+  txtFolder.close()
 
   return gui
 }
@@ -77,11 +78,16 @@ export function createGUI(mesh: THREE.Mesh, material: THREE.MeshStandardMaterial
  */
 export interface LightsSet {
   directional: THREE.DirectionalLight
+  directionalLightHelper: THREE.DirectionalLightHelper
   ambient: THREE.AmbientLight
   hemisphereLight: THREE.HemisphereLight
+  hemisphereLightHelper: THREE.HemisphereLightHelper
   pointLight: THREE.PointLight
+  pointLightHelper: THREE.PointLightHelper
   rectAreaLight: THREE.RectAreaLight
+  rectAreaLightHelper: RectAreaLightHelper
   spotLight: THREE.SpotLight
+  spotLightHelper: THREE.SpotLightHelper
 }
 
 /**
@@ -95,6 +101,89 @@ export function createLightsGUI(lights: LightsSet, scene: THREE.Scene): GUI {
   const lightsGUI = new GUI()
   lightsGUI.title('灯光控制')
 
+  // === 灯光开关控制 ===
+  const lightToggles = {
+    directional: true,
+    ambient: false,
+    hemisphereLight: false,
+    pointLight: false,
+    rectAreaLight: false,
+    spotLight: false
+  }
+
+  const toggleFolder = lightsGUI.addFolder('灯光开关（on/off）')
+  toggleFolder
+    .add(lightToggles, 'directional')
+    .name('直射灯')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.directionalLightHelper, lights.directional)
+      } else {
+        scene.remove(lights.directionalLightHelper, lights.directional)
+      }
+    })
+
+  // 默认启用直射灯及其辅助线
+  if (lightToggles.directional) {
+    scene.add(lights.directionalLightHelper, lights.directional)
+  }
+
+  toggleFolder
+    .add(lightToggles, 'ambient')
+    .name('环境灯')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.ambient)
+      } else {
+        scene.remove(lights.ambient)
+      }
+    })
+
+  toggleFolder
+    .add(lightToggles, 'hemisphereLight')
+    .name('半球光')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.hemisphereLightHelper, lights.hemisphereLight)
+      } else {
+        scene.remove(lights.hemisphereLightHelper, lights.hemisphereLight)
+      }
+    })
+
+  toggleFolder
+    .add(lightToggles, 'pointLight')
+    .name('点光')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.pointLightHelper, lights.pointLight)
+      } else {
+        scene.remove(lights.pointLightHelper, lights.pointLight)
+      }
+    })
+
+  toggleFolder
+    .add(lightToggles, 'rectAreaLight')
+    .name('矩形光')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.rectAreaLightHelper, lights.rectAreaLight)
+      } else {
+        scene.remove(lights.rectAreaLightHelper, lights.rectAreaLight)
+      }
+    })
+
+  toggleFolder
+    .add(lightToggles, 'spotLight')
+    .name('聚光灯')
+    .onChange((v: boolean) => {
+      if (v) {
+        scene.add(lights.spotLightHelper, lights.spotLight)
+        lights.spotLightHelper.update()
+      } else {
+        scene.remove(lights.spotLightHelper, lights.spotLight)
+      }
+    })
+
   // === 直射灯控制面板 ===
   const directionalFolder = lightsGUI.addFolder('直射灯 (DirectionalLight)')
   directionalFolder.addColor(lights.directional, 'color').name('颜色')
@@ -105,7 +194,7 @@ export function createLightsGUI(lights: LightsSet, scene: THREE.Scene): GUI {
   directionalPosFolder.add(lights.directional.position, 'x', -10, 10).name('X')
   directionalPosFolder.add(lights.directional.position, 'y', -10, 10).name('Y')
   directionalPosFolder.add(lights.directional.position, 'z', -10, 10).name('Z')
-  directionalPosFolder.open()
+  directionalPosFolder.close()
 
   // === 环境灯控制面板 ===
   const ambientFolder = lightsGUI.addFolder('环境灯 (AmbientLight)')
@@ -130,7 +219,7 @@ export function createLightsGUI(lights: LightsSet, scene: THREE.Scene): GUI {
   pointPosFolder.add(lights.pointLight.position, 'x', -10, 10).name('X')
   pointPosFolder.add(lights.pointLight.position, 'y', -10, 10).name('Y')
   pointPosFolder.add(lights.pointLight.position, 'z', -10, 10).name('Z')
-  pointPosFolder.open()
+  pointPosFolder.close()
 
   // === 矩形光控制面板 ===
   const rectAreaFolder = lightsGUI.addFolder('矩形光 (RectAreaLight)')
@@ -153,96 +242,23 @@ export function createLightsGUI(lights: LightsSet, scene: THREE.Scene): GUI {
   spotPosFolder.add(lights.spotLight.position, 'x', -10, 10).name('X')
   spotPosFolder.add(lights.spotLight.position, 'y', -10, 10).name('Y')
   spotPosFolder.add(lights.spotLight.position, 'z', -10, 10).name('Z')
-  spotPosFolder.open()
+  spotPosFolder.close()
 
   // 聚光灯目标控制
   const spotTargetFolder = spotFolder.addFolder('目标')
   spotTargetFolder.add(lights.spotLight.target.position, 'x', -10, 10).name('X')
   spotTargetFolder.add(lights.spotLight.target.position, 'y', -10, 10).name('Y')
   spotTargetFolder.add(lights.spotLight.target.position, 'z', -10, 10).name('Z')
-  spotTargetFolder.open()
-
-  // === 灯光开关控制 ===
-  const lightToggles = {
-    directional: true,
-    ambient: true,
-    hemisphereLight: true,
-    pointLight: true,
-    rectAreaLight: true,
-    spotLight: true
-  }
-
-  const toggleFolder = lightsGUI.addFolder('灯光开关')
-  toggleFolder
-    .add(lightToggles, 'directional')
-    .name('直射灯')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.directional)
-      } else {
-        scene.remove(lights.directional)
-      }
-    })
-
-  toggleFolder
-    .add(lightToggles, 'ambient')
-    .name('环境灯')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.ambient)
-      } else {
-        scene.remove(lights.ambient)
-      }
-    })
-
-  toggleFolder
-    .add(lightToggles, 'hemisphereLight')
-    .name('半球光')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.hemisphereLight)
-      } else {
-        scene.remove(lights.hemisphereLight)
-      }
-    })
-
-  toggleFolder
-    .add(lightToggles, 'pointLight')
-    .name('点光')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.pointLight)
-      } else {
-        scene.remove(lights.pointLight)
-      }
-    })
-
-  toggleFolder
-    .add(lightToggles, 'rectAreaLight')
-    .name('矩形光')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.rectAreaLight)
-      } else {
-        scene.remove(lights.rectAreaLight)
-      }
-    })
-
-  toggleFolder
-    .add(lightToggles, 'spotLight')
-    .name('聚光灯')
-    .onChange((v: boolean) => {
-      if (v) {
-        scene.add(lights.spotLight)
-      } else {
-        scene.remove(lights.spotLight)
-      }
-    })
+  spotTargetFolder.close()
 
   // 默认展开一些常用面板
-  directionalFolder.open()
-  ambientFolder.open()
   toggleFolder.open()
+  directionalFolder.close()
+  ambientFolder.close()
+  hemisphereFolder.close()
+  pointFolder.close()
+  rectAreaFolder.close()
+  spotFolder.close()
 
   return lightsGUI
 }

@@ -28,17 +28,6 @@ async function bootstrap() {
 
   // 创建所有灯光对象
   const lights = createLights()
-  const { directional, ambient, hemisphereLight, pointLight, rectAreaLight, spotLight } = lights
-
-  // 将灯光添加到场景中（根据需要启用或禁用）
-  scene.add(
-    directional,    // 直射灯（暂时注释）
-    ambient,        // 环境灯（暂时注释）
-    hemisphereLight, // 半球光（暂时注释）
-    pointLight,     // 点光（暂时注释）
-    rectAreaLight,    // 矩形光（当前启用）
-    spotLight         // 聚光灯（当前启用）
-  )
 
   // 创建物体控制GUI
   const gui = createGUI(cube.mesh, cube.material, textures)
