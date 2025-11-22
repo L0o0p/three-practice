@@ -12,9 +12,17 @@ export function createCube(textures: TextureSet) {
     displacementScale: 0,
     normalMap: textures.norm
   })
+  const material2 = new THREE.MeshStandardMaterial()
 
   const mesh = new THREE.Mesh(geometry, material)
+  const mesh1 = new THREE.Mesh(geometry, material2)
   const rotationSpeed = 0.6
+
+  const geometry1 = new THREE.PlaneGeometry(5, 5);
+  const material1 = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const plane = new THREE.Mesh(geometry1, material1);
+  plane.rotation.x = Math.PI / 2
+  mesh1.position.y = .5
 
   const update = (dt: number) => {
     mesh.rotation.x += rotationSpeed * dt
@@ -26,5 +34,12 @@ export function createCube(textures: TextureSet) {
     material.dispose()
   }
 
-  return { mesh, material, update, dispose }
+  return {
+    plane,
+    mesh,
+    mesh1,
+    material,
+    update,
+    dispose
+  }
 }

@@ -5,3 +5,5 @@ export function createCamera() {
   camera.position.z = 5
   return camera
 }
+
+
