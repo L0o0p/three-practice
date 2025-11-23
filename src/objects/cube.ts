@@ -16,6 +16,7 @@ export function createCube(textures: TextureSet) {
 
   const mesh = new THREE.Mesh(geometry, material)
   const mesh1 = new THREE.Mesh(geometry, material2)
+
   const rotationSpeed = 0.6
 
   const geometry1 = new THREE.PlaneGeometry(5, 5);
@@ -24,6 +25,11 @@ export function createCube(textures: TextureSet) {
   plane.rotation.x = Math.PI / 2
   mesh1.position.y = .5
 
+  //shadow on
+  mesh1.receiveShadow = true
+  mesh1.castShadow = true
+  plane.receiveShadow = true
+  // plane.castShadow = true
   const update = (dt: number) => {
     mesh.rotation.x += rotationSpeed * dt
     mesh.rotation.y += rotationSpeed * dt

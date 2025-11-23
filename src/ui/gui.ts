@@ -117,15 +117,19 @@ export function createLightsGUI(lights: LightsSet, scene: THREE.Scene): GUI {
     .name('直射灯')
     .onChange((v: boolean) => {
       if (v) {
-        scene.add(lights.directionalLightHelper, lights.directional)
+        scene.add(
+          lights.directionalLightHelper,
+          lights.directional
+          , lights.shadowCamerahelper
+        )
       } else {
-        scene.remove(lights.directionalLightHelper, lights.directional)
+        scene.remove(lights.directionalLightHelper, lights.directional, lights.shadowCamerahelper)
       }
     })
 
   // 默认启用直射灯及其辅助线
   if (lightToggles.directional) {
-    scene.add(lights.directionalLightHelper, lights.directional)
+    scene.add(lights.directionalLightHelper, lights.directional, lights.shadowCamerahelper)
   }
 
   toggleFolder

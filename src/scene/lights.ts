@@ -19,6 +19,14 @@ export function createLights() {
   directional.position.set(1, 1, 1)
   pointLight.position.set(1, 1, 1)
 
+  const a = 1024
+  // shadow on
+  directional.castShadow = true
+  directional.shadow.mapSize.height = a
+  directional.shadow.mapSize.width = a
+  directional.shadow.camera.far = 5
+  const shadowCamerahelper = new THREE.CameraHelper(directional.shadow.camera);
+
   // 空对象
   const directionalLightHelper = new THREE.DirectionalLightHelper(directional, 0.2)
   const hemisphereLightHelper = new THREE.HemisphereLightHelper(hemisphereLight, 0.2)
@@ -38,5 +46,6 @@ export function createLights() {
     pointLightHelper,
     rectAreaLightHelper,
     spotLightHelper
+    , shadowCamerahelper
   }
 }
